@@ -64,7 +64,7 @@ void printUsage() {
     std::cout << "  pwm <account>                   Retrieve an existing password or create a new one\n";
     std::cout << "  --create-pw, -new <account>    Generate and store a password for an account\n";
     std::cout << "  --get-pw, -get <account>       Retrieve a password and copy it to the clipboard\n";
-    std::cout << "  --update-pw <account>          Generate and store a replacement password\n";
+    std::cout << "  --update-pw <account>          Set a custom replacement password\n";
     std::cout << "  --delete-pw <account>          Delete a credential\n";
 }
 
@@ -210,8 +210,10 @@ void handleGetPassword(pwm::Vault& vault, const std::string& account) {
 }
 
 void handleUpdatePassword(pwm::Vault& vault, const std::string& account) {
-    std::cout << "Generating new password for account: " << account << "\n";
-    auto password = generateRandomPassword();
+    std::cout << "Enter new password: ";
+    std::cout.flush();
+    auto password = platform::readHiddenPassword();
+    std::cout << "\n";
     vault.updateCredential(account, password.view());
     pwm::logEvent("info", "credential.updated");
     try {

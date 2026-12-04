@@ -88,7 +88,7 @@ The password is copied to the clipboard rather than displayed in the console.
 .\build\Release\pwm.exe --update-pw "youtube"
 ```
 
-PWM generates a replacement 16-character password and copies it to the clipboard.
+PWM prompts with `Enter new password:` and hides the input while you type. It stores the custom password and copies it to the clipboard. The password must be between 1 and 4,096 bytes and cannot contain a NUL byte.
 
 ### Delete one credential
 

@@ -54,7 +54,7 @@ This is an OS-profile boundary, not a multi-user application authorization syste
 | `pwm "youtube"` | Retrieve the existing password, or create one if the account is new. |
 | `pwm --create-pw "youtube"` or `pwm -new "youtube"` | Generate and store a password. |
 | `pwm --get-pw "youtube"` or `pwm -get "youtube"` | Retrieve a password. |
-| `pwm --update-pw "youtube"` | Generate and store a replacement password. |
+| `pwm --update-pw "youtube"` | Prompt for and store a custom replacement password. |
 | `pwm --delete-pw "youtube"` | Delete a credential. |
 | `pwm --uninstall` | Verify the master password and require typing `DELETE` before removing vault files. The `.logs` file is retained. |
 
