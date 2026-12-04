@@ -313,7 +313,12 @@ int main(int argc, char* argv[]) {
     try {
         return runCommand(argc, argv);
     } catch (const std::exception& error) {
-        pwm::logEvent("error", "cli.command_failed");
+        try {
+            pwm::logEvent("error", "cli.command_failed");
+        } catch (const std::exception& logError) {
+            std::cerr << "Warning: Could not write the event log: "
+                      << logError.what() << "\n";
+        }
         std::cerr << "Error: " << error.what() << "\n";
         return 1;
     }

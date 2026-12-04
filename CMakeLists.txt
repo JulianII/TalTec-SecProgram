@@ -42,7 +42,7 @@ if(BUILD_TESTING)
         src/credential.cpp
         src/vault.cpp
     )
-    target_include_directories(credential_storage_tests PRIVATE include src)
+    target_include_directories(credential_storage_tests PRIVATE include src src/platform)
     target_link_libraries(credential_storage_tests PRIVATE OpenSSL::Crypto)
     add_test(NAME credential_storage_tests COMMAND credential_storage_tests)
 

@@ -35,8 +35,11 @@ namespace platform {
                     charactersRead != 1) {
                     throw std::runtime_error("Could not read master password from terminal.");
                 }
-                if (character == '\n' || character == '\r') {
+                if (character == '\n') {
                     break;
+                }
+                if (character == '\r') {
+                    continue;
                 }
                 if (password.size() == pwm::maxSecretBytes) {
                     do {
@@ -45,7 +48,7 @@ namespace platform {
                             charactersRead != 1) {
                             break;
                         }
-                    } while (character != '\n' && character != '\r');
+                    } while (character != '\n');
                     throw std::runtime_error("Password exceeds the maximum length.");
                 }
                 password.append(character);

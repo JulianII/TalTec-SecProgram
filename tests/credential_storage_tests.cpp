@@ -268,6 +268,31 @@ void testVaultPersistenceAndFailedUnlockCleanup(const fs::path& directory) {
             "Vault remained unlocked after credential-file authentication failed");
 }
 
+void testVaultDeletionPreservesEventLog(const fs::path& directory) {
+    configuredVaultDirectory = directory.string();
+    pwm::Vault vault;
+    vault.initialize("delete-test-master-password");
+    vault.unlock("delete-test-master-password");
+    vault.storeCredential("delete-test-account", "delete-test-password");
+    vault.lock();
+
+    const fs::path logPath = directory / ".logs";
+    {
+        std::ofstream logFile(logPath, std::ios::binary);
+        logFile << "{\"event\":\"test\"}\n";
+        require(static_cast<bool>(logFile), "Could not create event log fixture");
+    }
+
+    vault.deleteVault("delete-test-master-password");
+    require(!fs::exists(directory / "vault.bin") &&
+                !fs::exists(directory / "credentials.dat"),
+            "Vault deletion left vault or credential data behind");
+    require(fs::exists(logPath),
+            "Vault deletion unexpectedly removed the event log");
+    require(!vault.isInitialized(),
+            "Vault remained initialized after deletion");
+}
+
 void testInputValidation() {
     pwm::validateAccountName("account-1");
     pwm::validateAccountName("café");
@@ -323,7 +348,8 @@ void testSecureMemoryClearing() {
     require(key.empty(), "SecureBuffer clear did not empty the value");
 }
 
-void testStructuredEventLogging() {
+void testStructuredEventLogging(const fs::path& directory) {
+    configuredVaultDirectory = directory.string();
     std::ostringstream captured;
     class StreamRedirect {
     public:
@@ -339,10 +365,17 @@ void testStructuredEventLogging() {
         pwm::logEvent("info", "credential.created");
     }
 
-    const std::string event = captured.str();
+    require(captured.str().empty(),
+            "Structured event logging wrote to the console stream");
+    std::ifstream logFile(directory / ".logs", std::ios::binary);
+    require(static_cast<bool>(logFile), "Structured event log file was not created");
+    const std::string event{
+        std::istreambuf_iterator<char>(logFile),
+        std::istreambuf_iterator<char>()};
     require(event.find("{\"timestamp\":\"") == 0 &&
-                event.find("\",\"level\":\"info\",\"event\":\"credential.created\"}\n") !=
-                    std::string::npos,
+                event.find("\",\"level\":\"info\",\"event\":\"credential.created\"}") !=
+                    std::string::npos &&
+                !event.empty() && event.back() == '\n',
             "Structured log event did not use the expected JSON shape");
     require(event.find("password") == std::string::npos,
             "Structured log event unexpectedly contained a secret field");
@@ -434,10 +467,11 @@ int main() {
         testLegacyFileRejectsUnsafeAccountName(
             directory.path / "unsafe-legacy.dat");
         testVaultPersistenceAndFailedUnlockCleanup(directory.path / "vault-data");
+        testVaultDeletionPreservesEventLog(directory.path / "delete-vault");
         testVaultFileVersionAndTamperRejection(directory.path / "vault-format");
         testInputValidation();
         testSecureMemoryClearing();
-        testStructuredEventLogging();
+        testStructuredEventLogging(directory.path / "event-logs");
         testLockedVaultRejectsRecordAccess(directory.path / "locked-vault");
         std::cout << "Credential storage tests passed\n";
         return 0;

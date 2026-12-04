@@ -12,7 +12,7 @@ PWM is a Windows-focused, single-user command-line password manager written in C
 - Encrypt each stored password with AES-256-GCM and a fresh per-record nonce. Authenticate credential-file metadata with a keyed HMAC-SHA-256.
 - Serialize credentials in a versioned, bounded file format; atomically replace data files and migrate the supported legacy credential format.
 - Copy generated or retrieved passwords to the Windows clipboard. A helper process attempts to clear PWM's clipboard value after 15 seconds only if the clipboard has not changed.
-- Emit structured JSON event records to standard error. Log events contain no passwords, master passwords, account names, or secret values.
+- Append structured JSON event records to `%LOCALAPPDATA%\pwm\.logs`; event logs do not appear in the interactive console. User-facing warnings and errors remain on the console. Log events contain no passwords, master passwords, account names, or secret values.
 
 Passwords are never printed to the terminal. The obsolete `--show-pw` option is rejected.
 
@@ -56,7 +56,7 @@ This is an OS-profile boundary, not a multi-user application authorization syste
 | `pwm --get-pw "youtube"` or `pwm -get "youtube"` | Retrieve a password. |
 | `pwm --update-pw "youtube"` | Generate and store a replacement password. |
 | `pwm --delete-pw "youtube"` | Delete a credential. |
-| `pwm --uninstall` | Verify the master password and require typing `DELETE` before removing vault files. |
+| `pwm --uninstall` | Verify the master password and require typing `DELETE` before removing vault files. The `.logs` file is retained. |
 
 Unlocking and locking are internal to each credential command. There are no persistent unlocked sessions or public `--unlock` / `--lock` commands. File removal is not secure disk erasure.
 
@@ -109,7 +109,7 @@ Run with `ctest --test-dir build --output-on-failure` (or add `-C Release` for a
 
 ## Data location and format
 
-On Windows, the application data directory is `%LOCALAPPDATA%\pwm`. It contains `vault.bin` (the encrypted vault-key envelope) and `credentials.dat` (encrypted records and integrity data). Do not edit these files manually. Keep an independent backup if needed; a backup does not bypass the master password.
+On Windows, the application data directory is `%LOCALAPPDATA%\pwm`. It contains `vault.bin` (the encrypted vault-key envelope), `credentials.dat` (encrypted records and integrity data), and `.logs` (structured operational events). Do not edit the vault or credential files manually. Keep an independent backup if needed; a backup does not bypass the master password.
 
 Linux terminal-input and data-directory code exists, but Linux is not a supported application target: the Windows clipboard backend is not available there, and a complete Linux build/run path has not been implemented or tested.
 
@@ -123,6 +123,12 @@ Linux terminal-input and data-directory code exists, but Linux is not a supporte
 - A forgotten master password cannot be recovered.
 
 See the [Checkpoint 3 report draft](./docs/checkpoint-3-report.md) for the implementation summary and security analysis.
+
+## Final deliverables
+
+- [Secure password manager user manual](./docs/user-manual.md)
+- [Encryption, memory, and security report](./docs/security-and-design-report.md)
+- [Test cases and results](./docs/test-cases-and-results.md)
 
 ## Repository layout
 

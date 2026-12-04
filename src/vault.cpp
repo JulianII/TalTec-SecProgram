@@ -376,11 +376,6 @@ void Vault::deleteVault(std::string_view masterPassword) {
         throw std::runtime_error("Could not delete vault file: " + error.message());
     }
 
-    fs::remove(dataDirectory, error);
-    if (error) {
-        throw std::runtime_error("Could not remove empty vault data directory: " + error.message());
-    }
-
     initialized = false;
 }
 

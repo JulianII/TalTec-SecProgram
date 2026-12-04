@@ -134,11 +134,10 @@ std::uint32_t Clipboard::copyToClipboard(std::string_view text) {
         throw std::runtime_error("Could not set clipboard data");
     }
 
-    const std::uint32_t sequenceNumber = GetClipboardSequenceNumber();
     if (!CloseClipboard()) {
         throw windowsError("Could not close clipboard after copying text");
     }
-    return sequenceNumber;
+    return GetClipboardSequenceNumber();
 }
 
 void Clipboard::scheduleClearAfterDelay(std::uint32_t expectedSequenceNumber) {

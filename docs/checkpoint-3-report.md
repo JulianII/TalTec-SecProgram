@@ -22,7 +22,7 @@ Sensitive strings and byte buffers use `SecureString` and `SecureBuffer`, backed
 
 ### Logging, errors, and per-user access
 
-The CLI emits structured JSON event lines to standard error for successful vault and credential events, clipboard warnings, and command failures. Events use fixed names and omit passwords, master passwords, account names, and secret values. Exceptions are reported to the user; failures do not produce success-shaped results. Vault memory is cleared during normal locking and object destruction.
+The CLI appends structured JSON event lines to `%LOCALAPPDATA%\pwm\.logs` for successful vault and credential events, clipboard warnings, and command failures. Events use fixed names and omit passwords, master passwords, account names, and secret values. Event records do not interfere with interactive prompts; user-facing errors remain visible in the console. Vault memory is cleared during normal locking and object destruction.
 
 The Windows deployment is for one user. Data is kept beneath that user's `%LOCALAPPDATA%\pwm` directory and relies on the Windows profile's inherited ACL. The master password is also required for each credential command. PWM does not implement a separate multi-user account or role system; the access boundary is the Windows user profile and its operating-system permissions.
 
